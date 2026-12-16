@@ -11,7 +11,7 @@ await mongoose.connect(process.env.MONGODB_URI);
 
 // Simulate what the controller does
 const users = await mongoose.connection.db.collection('users').find(
-  { firstName: { $exists: true, $ne: null, $ne: '' }, lastName: { $exists: true, $ne: null, $ne: '' } },
+  { firstName: { $exists: true, $nin: [null, ''] }, lastName: { $exists: true, $nin: [null, ''] } },
   { projection: { firstName: 1, lastName: 1, email: 1, role: 1, isOnline: 1 } }
 ).limit(30).toArray();
 

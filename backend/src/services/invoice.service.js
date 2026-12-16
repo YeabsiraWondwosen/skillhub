@@ -24,7 +24,8 @@ export const generateInvoicePDF = async (payment, options = {}) => {
     includeQR = true,
   } = options;
 
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
+    (async () => {
     try {
       const doc = new PDFDocument({
         size: 'A4',
@@ -184,5 +185,6 @@ export const generateInvoicePDF = async (payment, options = {}) => {
       logger.error(`Invoice PDF generation failed: ${error.message}`);
       reject(error);
     }
+    })();
   });
 };

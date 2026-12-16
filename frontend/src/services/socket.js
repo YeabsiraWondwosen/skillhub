@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { SOCKET_URL } from '@/config/api';
 
 let socket = null;
 let socketToken = null;
@@ -24,7 +25,7 @@ export const connectSocket = (token) => {
   }
   socketToken = token;
 
-  socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
+  socket = io(SOCKET_URL, {
     auth: { token },
     reconnection: true,
     reconnectionDelay: 1000,

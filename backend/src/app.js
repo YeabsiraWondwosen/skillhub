@@ -5,6 +5,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
+import mongoose from 'mongoose';
 import 'express-async-errors';
 
 import { config } from './config/env.js';
@@ -116,18 +117,46 @@ if (config.isDev) {
 app.use('/api/', apiLimiter);
 
 // ─── Health Check ─────────────────────────────────────────────────────────────
+// Reports server liveness plus database readiness. Returns 200 when the API and
+// database are available, 503 when the database is not connected (degraded).
+// Never exposes credentials, connection strings, or secrets.
+const DB_STATES = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+
 app.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
+  const dbState = mongoose.connection.readyState;
+  const dbReady = dbState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'ok' : 'degraded',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
     environment: config.env,
     platform: config.platform.name,
+    database: {
+      ready: dbReady,
+      state: DB_STATES[dbState] || 'unknown',
+    },
   });
 });
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
 const API_PREFIX = '/api/v1';
+
+// ─── Database Availability Guard ──────────────────────────────────────────────
+// When MongoDB is disconnected (transient Atlas/network outage), Mongoose
+// buffers queries and they time out after 10s with a generic 500. Fail fast
+// with a clear 503 instead so the client can show a useful message and retry
+// as soon as the reconnect lands. Requests made while the driver is still
+// connecting pass through and are buffered as usual.
+app.use(API_PREFIX, (req, res, next) => {
+  if (mongoose.connection.readyState === 0) {
+    return res.status(503).json({
+      success: false,
+      statusCode: 503,
+      message: 'The database is unavailable right now. The server is retrying — please try again in a few seconds.',
+    });
+  }
+  next();
+});
 
 app.use(`${API_PREFIX}/auth`, authRoutes);
 app.use(`${API_PREFIX}/users`, userRoutes);

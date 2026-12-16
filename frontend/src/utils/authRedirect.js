@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'skillhub-invite-intent';
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 const AUTH_SCREEN_RE = /^\/auth(?:\/|$)/;
+// eslint-disable-next-line no-control-regex -- strip control characters for safety
 const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
 
 const ROLE_HOME = {

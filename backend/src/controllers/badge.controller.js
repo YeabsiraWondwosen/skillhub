@@ -1,5 +1,5 @@
 import { catchAsync } from '../utils/catchAsync.js';
-import { sendResponse } from '../utils/apiResponse.js';
+import { ApiError, sendResponse } from '../utils/apiResponse.js';
 import { recalculateUserBadges, getAllBadgeTypes } from '../services/badge.service.js';
 import { User, Profile } from '../models/index.js';
 

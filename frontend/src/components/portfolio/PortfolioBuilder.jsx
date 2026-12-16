@@ -14,6 +14,7 @@ import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { useConfirm } from '@/components/ui/DialogProvider';
 import { SkeletonStats } from '@/components/ui/Skeleton';
+import { API_BASE_URL } from '@/config/api';
 import { ArrowPathIcon, TrashIcon, StarIcon, EyeIcon, ArrowDownTrayIcon, SparklesIcon } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
 
@@ -126,7 +127,7 @@ export default function PortfolioBuilder() {
   };
 
   const handleDownload = (slug) => {
-    window.open(`/api/v1/portfolio-sites/view/${slug}`, '_blank');
+    window.open(`${API_BASE_URL}/portfolio-sites/view/${slug}`, '_blank');
   };
 
   const toggleSection = (key) => {

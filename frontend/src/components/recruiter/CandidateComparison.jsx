@@ -121,27 +121,27 @@ export default function CandidateComparison({ candidateIds, onRemove, onClose })
               <>
                 <Row label="Hourly Rate" values={candidates.map(c => formatRate(c.hourlyRate) ?? '—')} />
                 <Row label="Rating" values={candidates.map(c => (
-                  <span className="flex items-center justify-center gap-1">
+                  <span key={c._id} className="flex items-center justify-center gap-1">
                     <StarIcon className="w-3 h-3 text-yellow-500" />
                     {c.rating.toFixed(1)} ({c.totalReviews})
                   </span>
                 ))} />
                 <Row label="Projects" values={candidates.map(c => c.completedProjects)} />
                 <Row label="Reputation" values={candidates.map(c => (
-                  <span className="font-semibold">{c.reputationScore}/100</span>
+                  <span key={c._id} className="font-semibold">{c.reputationScore}/100</span>
                 ))} />
                 <Row label="Success Rate" values={candidates.map(c => `${c.successRate}%`)} />
                 <Row label="Response Time" values={candidates.map(c => c.responseTime ? `${c.responseTime}h` : '—')} />
                 <Row label="Availability" values={candidates.map(c => (
-                  <span className="capitalize">{c.availability?.replace('_', ' ')}</span>
+                  <span key={c._id} className="capitalize">{c.availability?.replace('_', ' ')}</span>
                 ))} />
                 <Row label="Level" values={candidates.map(c => (
-                  <span className="capitalize">{c.freelancerLevel?.replace('_', ' ')}</span>
+                  <span key={c._id} className="capitalize">{c.freelancerLevel?.replace('_', ' ')}</span>
                 ))} />
                 <Row label="Location" values={candidates.map(c => c.location?.country || '—')} />
                 <Row label="Languages" values={candidates.map(c => c.languages?.map(l => l.name).join(', ') || '—')} />
                 <Row label="Badges" values={candidates.map(c => (
-                  <span>{c.badges?.length || 0} badges</span>
+                  <span key={c._id}>{c.badges?.length || 0} badges</span>
                 ))} />
               </>
             )}
@@ -153,10 +153,10 @@ export default function CandidateComparison({ candidateIds, onRemove, onClose })
                   label={skill}
                   values={candidates.map(c => {
                     const s = c.skills?.find(sk => sk.name === skill);
-                    if (!s) return <span className="text-gray-300 dark:text-gray-600">—</span>;
+                    if (!s) return <span key={c._id} className="text-gray-300 dark:text-gray-600">—</span>;
                     const width = `${((levelIdx(s.level) + 1) / 4) * 100}%`;
                     return (
-                      <div className="flex flex-col items-center gap-1">
+                      <div key={c._id} className="flex flex-col items-center gap-1">
                         <div className="w-full h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                           <div className="h-full bg-primary-500 rounded-full" style={{ width }} />
                         </div>

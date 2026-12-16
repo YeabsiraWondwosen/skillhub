@@ -241,7 +241,6 @@ export default function App() {
             <Route path="/client/jobs" element={<ManageJobsPage />} />
             <Route path="/client/jobs/:jobId/applicants" element={<ApplicantsPage />} />
             <Route path="/client/contracts" element={<ClientContracts />} />
-  <Route path="/contracts/:contractId" element={<ContractDetailPage />} />
             <Route path="/client/analytics" element={<ClientAnalytics />} />
             <Route path="/client/reviews" element={<ClientReviewsPage />} />
             <Route path="/client/meetings" element={<ClientMeetingsPage />} />
@@ -294,6 +293,9 @@ export default function App() {
           {/* Project workspace — both roles */}
           <Route path="/projects/:projectId" element={<ProjectWorkspace />} />
           <Route path="/projects/:projectId/milestones" element={<MilestonesPage />} />
+
+          {/* Contract detail — both roles (client & freelancer) */}
+          <Route path="/contracts/:contractId" element={<ContractDetailPage />} />
 
           {/* Chat */}
           <Route path="/messages" element={<ChatPage />} />

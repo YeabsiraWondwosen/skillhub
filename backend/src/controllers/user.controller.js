@@ -684,7 +684,10 @@ export const getFullProfile = catchAsync(async (req, res) => {
 
   if (!user) throw new ApiError(404, 'User not found');
 
-  const profile = await Profile.findOne({ user: userId }).lean();
+  const profile = await Profile.findOne({ user: userId })
+    .populate('categories', 'name slug icon color parent')
+    .populate('subcategories', 'name slug icon color parent')
+    .lean();
 
   const [reviewAgg, reviews, reputation, portfolioSite] = await Promise.all([
     Review.aggregate([

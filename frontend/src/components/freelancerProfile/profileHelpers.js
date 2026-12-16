@@ -111,11 +111,15 @@ export const listLanguages = (profile) => {
 // Build Category → Subcategory → Skills hierarchy from real profile data.
 // `profile.categories` holds main categories, `profile.subcategories` holds leaves.
 export const buildCategoryHierarchy = (profile) => {
+  // Entries can be populated category objects or raw id strings, depending on
+  // the endpoint that produced the profile. Coerce strings to `{ _id }` so
+  // every later `_id` read (and the React list key) is stable and defined.
+  const asCategory = (c) => (typeof c === 'string' ? { _id: c } : c);
   const mains = Array.isArray(profile?.categories)
-    ? profile.categories.filter((c) => c && !c.parent)
+    ? profile.categories.map(asCategory).filter((c) => c && !c.parent)
     : [];
   const subs = Array.isArray(profile?.subcategories)
-    ? profile.subcategories.filter(Boolean)
+    ? profile.subcategories.map(asCategory).filter(Boolean)
     : [];
 
   const hierarchy = mains.map((main) => ({ main, subcategories: [] }));

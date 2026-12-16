@@ -186,6 +186,7 @@ function LiveIndicator({ active }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export default function AdminFinanceDashboard() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState('overview');
   const [page, setPage] = useState(1);
   const [dateRange, setDateRange] = useState({ startDate: '', endDate: '' });
@@ -995,6 +996,7 @@ function EscrowActionButton({ escrow, action, label, icon: Icon, color }) {
 }
 
 function EscrowTimelineButton({ escrowId }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { data } = useQuery({
     queryKey: ['escrow-timeline', escrowId],
@@ -1009,13 +1011,13 @@ function EscrowTimelineButton({ escrowId }) {
       </button>
       <ActionModal isOpen={open} onClose={() => setOpen(false)} title={t('dashboard.adminFinance.audit.timeline')}>
         <div className="space-y-4">
-          {data?.data?.timeline?.map((t, i) => (
+          {data?.data?.timeline?.map((event, i) => (
             <div key={i} className="flex gap-3">
               <div className="w-2 h-2 rounded-full bg-primary-500 mt-1.5 shrink-0" />
               <div>
-                <p className="text-xs font-medium text-gray-900 dark:text-white capitalize">{t.event?.replace(/_/g, ' ')}</p>
-                <p className="text-[11px] text-gray-400">{t.details}</p>
-                <p className="text-[11px] text-gray-400">{format(new Date(t.date), 'MMM d, yyyy HH:mm')}</p>
+                <p className="text-xs font-medium text-gray-900 dark:text-white capitalize">{event.event?.replace(/_/g, ' ')}</p>
+                <p className="text-[11px] text-gray-400">{event.details}</p>
+                <p className="text-[11px] text-gray-400">{format(new Date(event.date), 'MMM d, yyyy HH:mm')}</p>
               </div>
             </div>
           ))}

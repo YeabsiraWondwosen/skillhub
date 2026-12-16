@@ -116,7 +116,7 @@ function ResumePreviewModal({ resumeId, onClose }) {
             <div className="flex flex-wrap gap-2 mt-2 text-xs text-gray-500">
               {resume.content?.email && <span>{resume.content.email}</span>}
               {resume.content?.location && <span>• {resume.content.location}</span>}
-              {resume.content?.github && <span>• github.com/{resume.content.github}</span>}
+              {resume.content?.githubUrl && <span>• github.com/{resume.content.githubUrl}</span>}
             </div>
             {resume.content?.stats && (
               <div className="flex gap-3 mt-2 text-xs font-medium" style={{ color: resume.customization?.accentColor }}>

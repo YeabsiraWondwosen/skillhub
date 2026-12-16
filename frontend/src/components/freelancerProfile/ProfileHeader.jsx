@@ -24,6 +24,12 @@ export default function ProfileHeader({ user, profile, onMessage, onInvite, onSh
   const availability = getAvailability(user, profile);
   const role = roleLabel(user);
   const memberSince = formatDate(user.createdAt, 'yyyy');
+  // Categories may arrive as populated objects or as raw id strings depending
+  // on the endpoint; normalize so the list always has a stable, unique key.
+  const categories = (profile.categories || [])
+    .slice(0, 5)
+    .map((cat) => (typeof cat === 'string' ? { _id: cat } : cat))
+    .filter(Boolean);
 
   return (
     <div className="card overflow-hidden">
@@ -100,9 +106,9 @@ export default function ProfileHeader({ user, profile, onMessage, onInvite, onSh
           )}
         </div>
 
-        {profile.categories?.length > 0 && (
+        {categories.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-1.5">
-            {profile.categories.slice(0, 5).map((cat) => (
+            {categories.map((cat) => (
               <Link
                 key={cat._id}
                 to={`/freelancers?category=${cat._id}`}

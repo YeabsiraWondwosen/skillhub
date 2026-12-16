@@ -15,7 +15,7 @@ export const useLogin = () => {
       const { user, accessToken } = data.data;
       login(user, accessToken);
       if (user.isEmailVerified === false) {
-        toast.error('Please verify your email to continue.');
+        toast.error('Please verify your email to continue.', { duration: 6000 });
         navigate('/auth/verify-email', { state: { email: user.email }, replace: true });
         return;
       }
@@ -27,7 +27,15 @@ export const useLogin = () => {
       navigate(destination.to, { state: destination.state, replace: destination.replace });
     },
     onError: (err) => {
-      toast.error(err.response?.data?.message || 'Login failed');
+      // Network error (backend unreachable / not running) — err.response is
+      // undefined. Show an actionable message instead of a generic failure.
+      if (!err.response) {
+        toast.error('Cannot reach the SkillHub server. Please make sure the backend is running, then try again.', {
+          duration: 6000,
+        });
+        return;
+      }
+      toast.error(err.response?.data?.message || 'Login failed', { duration: 6000 });
     },
   });
 };
@@ -47,7 +55,13 @@ export const useRegister = () => {
         navigate('/auth/login', { replace: true });
       }
     },
-    onError: (err) => toast.error(err.response?.data?.errors?.[0] || err.response?.data?.message || 'Registration failed'),
+    onError: (err) => {
+      if (err.response?.status === 409) {
+        toast.error('An account with this email already exists. Try logging in or resetting your password.', { duration: 6000 });
+        return;
+      }
+      toast.error(err.response?.data?.errors?.[0] || err.response?.data?.message || 'Registration failed', { duration: 6000 });
+    },
   });
 };
 

@@ -60,7 +60,7 @@ const resumeSchema = new Schema(
       summary: { type: String, default: '' },
       website: { type: String, default: '' },
       linkedin: { type: String, default: '' },
-      github: { type: String, default: '' },
+      githubUrl: { type: String, default: '' },
       avatar: { type: String, default: '' },
 
       skills: [{

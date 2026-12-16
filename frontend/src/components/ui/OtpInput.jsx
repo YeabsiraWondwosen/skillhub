@@ -1,5 +1,11 @@
 import { useRef, forwardRef, useImperativeHandle } from 'react';
-import { otpDigits } from '../../utils/otpInput.js';
+import {
+  otpDigits,
+  setOtpDigit,
+  clearOtpDigit,
+  getOtpKeyAction,
+  isOtpComplete,
+} from '../../utils/otpInput.js';
 
 const OtpInput = forwardRef(
   (
@@ -26,31 +32,21 @@ const OtpInput = forwardRef(
 
     const handleChange = (e, index) => {
       const v = e.target.value;
-      const char = v.replace(/\D/g, '').slice(-1); // last digit if pasted
-      const newDigits = [...digits];
-      newDigits[index] = char;
-      const next = newDigits.join('').slice(0, length);
+      const char = v.replace(/\D/g, '').slice(-1); // last digit if multiple chars arrive
+      const next = setOtpDigit(value, index, char, length);
       onChange?.(next);
       if (char && index < length - 1) {
         inputsRef.current[index + 1]?.focus();
       }
-      if (next.length === length && onComplete) onComplete(next);
+      if (isOtpComplete(next, length) && onComplete) onComplete(next);
     };
 
     const handleKeyDown = (e, index) => {
-      if (e.key === 'Backspace' && !digits[index] && index > 0) {
-        const newDigits = [...digits];
-        newDigits[index - 1] = '';
-        onChange?.(newDigits.join('').slice(0, length));
-        inputsRef.current[index - 1]?.focus();
-        e.preventDefault();
-      } else if (e.key === 'ArrowLeft' && index > 0) {
-        inputsRef.current[index - 1]?.focus();
-        e.preventDefault();
-      } else if (e.key === 'ArrowRight' && index < length - 1) {
-        inputsRef.current[index + 1]?.focus();
-        e.preventDefault();
-      }
+      const { focusIndex, clearIndex } = getOtpKeyAction(e.key, index, !!digits[index], length);
+      if (focusIndex === null) return;
+      if (clearIndex !== null) onChange?.(clearOtpDigit(value, clearIndex, length));
+      inputsRef.current[focusIndex]?.focus();
+      e.preventDefault();
     };
 
     const handlePaste = (e) => {
@@ -61,7 +57,7 @@ const OtpInput = forwardRef(
       onChange?.(d);
       const idx = Math.min(d.length, length - 1);
       inputsRef.current[idx]?.focus();
-      if (d.length === length && onComplete) onComplete(d);
+      if (isOtpComplete(d, length) && onComplete) onComplete(d);
     };
 
     return (

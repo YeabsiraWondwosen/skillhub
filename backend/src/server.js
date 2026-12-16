@@ -1,3 +1,6 @@
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+
 import { createServer } from 'http';
 import app from './app.js';
 import { config } from './config/env.js';

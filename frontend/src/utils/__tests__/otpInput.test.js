@@ -1,4 +1,4 @@
-import { describe, it, beforeEach } from 'node:test';
+import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   OTP_LENGTH,
@@ -6,6 +6,8 @@ import {
   isOtpComplete,
   otpDigits,
   setOtpDigit,
+  clearOtpDigit,
+  getOtpKeyAction,
   formatResendCountdown,
 } from '../otpInput.js';
 
@@ -20,10 +22,22 @@ describe('frontend otpInput utils', () => {
     assert.equal(sanitizeOtpInput('123456789'), '123456');
   });
 
+  it('sanitizeOtpInput handles pasted codes with separators', () => {
+    assert.equal(sanitizeOtpInput('Your code is 123 456'), '123456');
+    assert.equal(sanitizeOtpInput('123-456'), '123456');
+    assert.equal(sanitizeOtpInput('  '), '');
+    assert.equal(isOtpComplete(sanitizeOtpInput('123-456')), true);
+  });
+
   it('isOtpComplete checks length', () => {
     assert.equal(isOtpComplete('123456'), true);
     assert.equal(isOtpComplete('12345'), false);
     assert.equal(isOtpComplete('12a345'), false);
+  });
+
+  it('isOtpComplete is false when a gap remains', () => {
+    assert.equal(isOtpComplete('12 456'), false);
+    assert.equal(isOtpComplete('1  456'), false);
   });
 
   it('otpDigits returns array of 6 chars with blanks', () => {
@@ -34,22 +48,53 @@ describe('frontend otpInput utils', () => {
     assert.deepEqual(full, ['6', '5', '4', '3', '2', '1']);
   });
 
-  it('setOtpDigit sets single digit at index', () => {
-    assert.equal(setOtpDigit('123456', 0, '9'), '923456');
-    assert.equal(setOtpDigit('123456', 5, '0'), '123450');
-    assert.equal(setOtpDigit('123456', 2, 'a'), '12a456'.replace('a', '3')); // a ignored -> keep '3' if we pass 'a'? wait: setOtpDigit reads current, replaces index with digit stripped to 1 non-digit? 
-    // Actually: digitsArray[index] = String(digit||'').replace(/\D/g,'').slice(0,1); 
-    // So 'a' -> '' ? Then digitsArray[2] becomes '' so result becomes '12' + '' + '456' = '12456'? Wait slice(0,length) at end. Let us check.
+  it('otpDigits reads positionally so cleared slots stay empty', () => {
+    assert.deepEqual(otpDigits('12 456'), ['1', '2', '', '4', '5', '6']);
+    assert.deepEqual(otpDigits('1  456'), ['1', '', '', '4', '5', '6']);
   });
 
-  it('setOtpDigit ignores non-digit and truncates to length', () => {
-    const res = setOtpDigit('123456', 2, 'a');
-    // d becomes empty string -> digitsArray[2] becomes ''
-    assert.equal(res, '12456'.slice(0,6)); // '12456' length 5, slice(0,6) gives '12456' (5 chars) but we want 6-char string? 
-    // otpDigits('123456') gives ['1','2','3','4','5','6']; set index 2 to '' -> ['1','2','','4','5','6']; join -> '12 456' = '12456' (5 chars). slice(0,6) keeps '12456' (length 5). That means clearing a middle digit shrinks the string. That is acceptable for our use case (backspace sets empty). The component manages focus.
-    assert.equal(res, '12456');
-    assert.equal(setOtpDigit('', 0, '5'), '5');
+  it('setOtpDigit replaces the digit at the given index', () => {
+    assert.equal(setOtpDigit('123456', 0, '9'), '923456');
+    assert.equal(setOtpDigit('123456', 2, '9'), '129456');
+    assert.equal(setOtpDigit('123456', 5, '0'), '123450');
     assert.equal(setOtpDigit('999999', 1, '0'), '909999');
+  });
+
+  it('setOtpDigit writes a digit into an empty value at the right position', () => {
+    assert.equal(setOtpDigit('', 0, '5'), '5');
+    assert.equal(setOtpDigit('', 2, '5'), '  5');
+    assert.deepEqual(otpDigits(setOtpDigit('', 2, '5')), ['', '', '5', '', '', '']);
+  });
+
+  it('setOtpDigit ignores invalid characters without shifting other digits', () => {
+    assert.equal(setOtpDigit('123456', 2, 'a'), '12 456');
+    assert.equal(setOtpDigit('123456', 2, ''), '12 456');
+    assert.deepEqual(otpDigits(setOtpDigit('123456', 2, 'a')), ['1', '2', '', '4', '5', '6']);
+  });
+
+  it('clearOtpDigit clears one position without shifting the rest', () => {
+    assert.equal(clearOtpDigit('123456', 2), '12 456');
+    assert.deepEqual(otpDigits(clearOtpDigit('123456', 2)), ['1', '2', '', '4', '5', '6']);
+    assert.equal(clearOtpDigit('12 456', 1), '1  456');
+    assert.deepEqual(otpDigits(clearOtpDigit('12 456', 1)), ['1', '', '', '4', '5', '6']);
+    assert.equal(clearOtpDigit('123456', 0), ' 23456');
+  });
+
+  it('setOtpDigit / clearOtpDigit ignore out-of-range indexes', () => {
+    assert.equal(setOtpDigit('123456', -1, '9'), '123456');
+    assert.equal(setOtpDigit('123456', 6, '9'), '123456');
+    assert.equal(clearOtpDigit('123456', 99), '123456');
+  });
+
+  it('getOtpKeyAction describes backspace and arrow navigation', () => {
+    assert.deepEqual(getOtpKeyAction('Backspace', 3, false), { focusIndex: 2, clearIndex: 2 });
+    assert.deepEqual(getOtpKeyAction('Backspace', 0, false), { focusIndex: null, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('Backspace', 3, true), { focusIndex: null, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('ArrowLeft', 3, true), { focusIndex: 2, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('ArrowLeft', 0, true), { focusIndex: null, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('ArrowRight', 3, true), { focusIndex: 4, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('ArrowRight', 5, true), { focusIndex: null, clearIndex: null });
+    assert.deepEqual(getOtpKeyAction('a', 3, true), { focusIndex: null, clearIndex: null });
   });
 
   it('formatResendCountdown formats mm:ss', () => {

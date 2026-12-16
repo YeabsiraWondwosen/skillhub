@@ -79,7 +79,7 @@ export default function VerifyEmailPage() {
   };
 
   const handleResend = async () => {
-    if (!email || cooldown > 0 || resendMutation.isLoading) return;
+    if (!email || cooldown > 0 || resendMutation.isPending) return;
     setError('');
     try {
       await resendMutation.mutateAsync({ email });
@@ -91,8 +91,8 @@ export default function VerifyEmailPage() {
     }
   };
 
-  const canVerify = isOtpComplete(otp, OTP_LENGTH) && email && !verifyMutation.isLoading;
-  const canResend = !!email && cooldown === 0 && !resendMutation.isLoading;
+  const canVerify = isOtpComplete(otp, OTP_LENGTH) && email && !verifyMutation.isPending;
+  const canResend = !!email && cooldown === 0 && !resendMutation.isPending;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -130,7 +130,7 @@ export default function VerifyEmailPage() {
             length={OTP_LENGTH}
             autoFocus
             error={!!error}
-            disabled={verifyMutation.isLoading}
+            disabled={verifyMutation.isPending}
             onComplete={(v) => setOtp(v)}
           />
         </div>
@@ -144,7 +144,7 @@ export default function VerifyEmailPage() {
           disabled={!canVerify}
           className="mt-6 w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
         >
-          {verifyMutation.isLoading ? 'Verifying...' : 'Verify Email'}
+          {verifyMutation.isPending ? 'Verifying...' : 'Verify Email'}
         </button>
 
         <div className="mt-4 flex items-center justify-between text-sm">

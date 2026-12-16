@@ -1,204 +1,223 @@
 # SkillHub
 
-SkillHub is a full-stack freelance marketplace designed for client-freelancer collaboration, project delivery, and secure payment workflows.
+A full-stack freelance marketplace built with **Node.js / Express / MongoDB** (`backend/`) and **React / Vite / Tailwind CSS** (`frontend/`), featuring job posting, talent discovery, service catalogs, contracts & milestones, escrow & multi-gateway payments, real-time messaging, AI-assisted tools, and role-based dashboards for **Freelancers**, **Clients**, and **Admins**.
 
-## Overview
+---
 
-The platform supports the full lifecycle of freelance work:
+## Table of Contents
 
-- job posting and hiring
-- proposal review and freelancer selection
-- project and contract tracking
-- milestone and escrow management
-- delivery review and payment release
-- messaging, reviews, and analytics
+- [System Preview](#system-preview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
+- [Scripts & Testing](#scripts--testing)
+
+---
+
+## System Preview
+
+### Landing & Marketplace Discovery
+
+| Landing Page | Find Talent Directory |
+| :---: | :---: |
+| ![SkillHub Landing Page](backend/docs/screenshots/landing.png) | ![Browse Freelancers](backend/docs/screenshots/browse-freelancers.png) |
+
+| Browse Jobs | Sign In |
+| :---: | :---: |
+| ![Browse Jobs](backend/docs/screenshots/browse-jobs.png) | ![Sign In Page](backend/docs/screenshots/login.png) |
+
+### Authenticated Workspace & Tools
+
+| Freelancer Dashboard | Wallet & Payment Gateways |
+| :---: | :---: |
+| ![Freelancer Dashboard](backend/docs/screenshots/freelancer-dashboard.png) | ![Wallet & Gateways](backend/docs/screenshots/wallet.png) |
+
+| AI Cost Estimator | AI Project Planner |
+| :---: | :---: |
+| ![AI Cost Estimator](backend/docs/screenshots/cost-estimator.png) | ![AI Project Planner](backend/docs/screenshots/project-planner.png) |
+
+---
+
+## Key Features
+
+- **Marketplace & Hiring Workflow**: Job posting, proposal submission and management, freelancer discovery with category/availability/rating filtering, and fixed-scope service catalogs & orders.
+- **Contracts, Projects & Milestones**: End-to-end project workspace, milestone creation/approval, delivery review, and state-machine-driven lifecycle tracking.
+- **Wallet, Escrow & Multi-Gateway Payments**: Escrow holds and releases, platform commission snapshots, PDF invoice generation, and support for **Demo**, **Stripe**, **Chapa**, **Telebirr**, and **CBE Birr** payment modes.
+- **Real-Time Communication & Scheduling**: Socket.IO chat, read receipts, unread notification tracking, freelancer availability rules, and meeting booking/reminders.
+- **AI & Career Tools**: AI Cost Estimator, AI Project Planner, AI Support Assistant (Gemini / OpenAI providers), Code Review, Resume Builder, Portfolio Site Builder, Learning Hub, and Interview Assistant.
+- **Trust, Verification & Admin Suite**: JWT access/refresh auth, email OTP verification, developer verification workflows, reputation scoring, reviews, moderation, and dedicated admin finance/service dashboards.
+- **Internationalization & Theming**: Dark/light theme support and multi-language UI (`en` and `am` via `i18next`).
+
+---
 
 ## Tech Stack
 
-### Backend
-- Node.js
-- Express.js
-- MongoDB + Mongoose
-- JWT authentication
-- Socket.IO
-- Joi validation
-- Cloudinary for file uploads
-- AI integrations with Gemini/OpenAI providers
+### Backend (`backend/`)
+- **Runtime & Framework**: Node.js (`>=18.0.0`), Express.js (`express-async-errors`)
+- **Database**: MongoDB & Mongoose
+- **Real-Time**: Socket.IO
+- **Auth & Security**: JWT (`jsonwebtoken`), `bcryptjs`, Helmet, CORS, `express-rate-limit`, `express-mongo-sanitize`, Joi & `express-validator`
+- **Media & Documents**: Cloudinary, Multer, PDFKit, QRCode
+- **Payments**: Stripe, Chapa, Telebirr, CBE Birr, plus local Demo mode
+- **AI & Tooling**: `@google/generative-ai` (Gemini), `openai`, Nodemailer, `node-cron`, Winston
 
-### Frontend
-- React
-- Vite
-- React Router
-- TanStack Query
-- Tailwind CSS
-- Zustand
-- Framer Motion
-- i18next
+### Frontend (`frontend/`)
+- **Core**: React 18, Vite 5, React Router DOM v6
+- **State & Data**: TanStack React Query v5, Zustand, Axios
+- **UI & Visualization**: Tailwind CSS 3, Framer Motion, Headless UI, Heroicons, Lucide React, Chart.js (`react-chartjs-2`), `@dnd-kit`
+- **Forms, Dates & i18n**: React Hook Form, `date-fns`, `i18next` / `react-i18next`, React Hot Toast, Socket.IO Client
+
+---
 
 ## Project Structure
+
+The repository is organized cleanly into two independent application roots (`backend/` and `frontend/`):
 
 ```text
 skillhub/
 ├── backend/
+│   ├── docs/
+│   │   ├── PLAN.md
+│   │   └── screenshots/        # System UI screenshots
 │   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   ├── validations/
-│   │   ├── app.js
-│   │   ├── server.js
-│   │   └── ...
-│   ├── package.json
+│   │   ├── config/             # Environment validation, MongoDB, pricing config
+│   │   ├── controllers/        # Route handlers (auth, jobs, payments, admin, AI, ...)
+│   │   ├── data/               # Category and static data catalogs
+│   │   ├── middleware/         # Auth, RBAC, rate limiting, upload, validation, errors
+│   │   ├── models/             # Mongoose schemas
+│   │   ├── routes/             # Express API v1 routers
+│   │   ├── scripts/            # Seed & maintenance utilities
+│   │   ├── services/           # Business logic, payments, escrow, sockets, AI, email
+│   │   ├── utils/              # Helpers, state machines, logger, unit tests
+│   │   ├── validations/        # Joi request validation schemas
+│   │   ├── app.js              # Express app setup (/health, /api/v1)
+│   │   └── server.js           # HTTP + Socket.IO entry point
 │   ├── .env.example
+│   ├── eslint.config.js
+│   ├── package.json
 │   └── render.yaml
 ├── frontend/
+│   ├── public/                 # Static assets & logos
 │   ├── src/
-│   ├── public/
+│   │   ├── components/         # Reusable UI, layouts, guards, feature modules
+│   │   ├── config/             # API configuration
+│   │   ├── hooks/              # React Query & feature hooks
+│   │   ├── i18n/               # English (en) & Amharic (am) translations
+│   │   ├── pages/              # Public, auth, freelancer, client, and admin pages
+│   │   ├── services/           # Axios API & Socket.IO clients
+│   │   ├── store/              # Zustand stores
+│   │   ├── utils/              # Formatting, validation, navigation helpers & tests
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── .eslintrc.cjs
+│   ├── index.html
 │   ├── package.json
-│   ├── vite.config.js
-│   └── tailwind.config.js
-├── package.json
-├── PLAN.md
-├── README.md
-└── dev/
+│   ├── tailwind.config.js
+│   ├── vercel.json
+│   └── vite.config.js
+└── README.md
 ```
 
-## Application Workflow
+---
 
-The product is structured around a clear work lifecycle:
+## Getting Started
 
-1. Client posts a job
-2. Freelancers apply
-3. Client selects a freelancer
-4. Contract and escrow flow begins
-5. Freelancer submits work
-6. Client reviews delivery
-7. Funds are released on approval
-8. Project is marked complete
+### Prerequisites
+- **Node.js** `>= 18.0.0` and **npm** `>= 9.0.0`
+- **MongoDB** (MongoDB Atlas or a local MongoDB instance)
 
-## Setup
+### 1. Install Dependencies
 
-### 1. Install dependencies
+Install dependencies separately in both `backend/` and `frontend/`:
 
 ```bash
+cd backend
 npm install
-npm install --workspace=backend
-npm install --workspace=frontend
+
+cd ../frontend
+npm install
 ```
 
-### 2. Configure environment variables
+### 2. Configure Environment Variables
 
-Create environment files based on the examples:
+Copy the example environment files and fill in your credentials:
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-At minimum, the backend requires:
+> **Windows PowerShell tip**: If `npm` is blocked by execution policy (`npm.ps1 cannot be loaded`), run `npm.cmd` instead (e.g., `npm.cmd install`, `npm.cmd run dev`).
 
-- MONGODB_URI
-- JWT_ACCESS_SECRET
-- JWT_REFRESH_SECRET
+### 3. Run Locally
 
-### 3. Run the app
-
-From the root:
+Start the backend and frontend servers in two separate terminals:
 
 ```bash
-npm run dev
-```
-
-This starts the backend and frontend together.
-
-## Useful Commands
-
-```bash
-# root
-npm run dev
-npm run build
-
-# backend
+# Terminal 1 — Backend API (http://localhost:5999)
 cd backend
 npm run dev
-npm run start
-
-# frontend
-cd frontend
-npm run dev
-npm run build
-npm run preview
 ```
 
-## Local URLs
+```bash
+# Terminal 2 — Frontend Web App (http://localhost:5173)
+cd frontend
+npm run dev
+```
 
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5001
+- **Frontend**: `http://localhost:5173`
+- **Backend API**: `http://localhost:5999/api/v1`
+- **Health Check**: `http://localhost:5999/health`
 
-## Notes
+---
 
-- Payment mode defaults to demo for local development.
-- The app uses canonical project/payment state to avoid stale UI labels such as “Not Started” after a project has actually begun or completed.
-- The backend should be restarted if a stale Node process keeps the API port occupied.
+## Environment Variables
 
-## License
+### Backend (`backend/.env`)
 
-This project is for internal development and product iteration within the current workspace. Please confirm licensing terms before public use or distribution.
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `NODE_ENV` | Runtime environment | `development` |
+| `PORT` | API server port | `5999` |
+| `FRONTEND_URL` | Allowed CORS origin & email link base URL | `http://localhost:5173` |
+| `MONGODB_URI` | MongoDB connection string (**required**) | `mongodb+srv://...` |
+| `JWT_ACCESS_SECRET` | Access token signing secret (**required**) | `>=48 chars in production` |
+| `JWT_REFRESH_SECRET` | Refresh token signing secret (**required**) | `>=48 chars in production` |
+| `PAYMENT_MODE` | Active payment gateway mode | `demo` (`demo`, `stripe`, `chapa`, `telebirr`, `cbe`) |
+| `CLOUDINARY_*` | Media upload credentials (optional in dev) | — |
+| `GEMINI_API_KEY` / `OPENAI_API_KEY` | AI provider keys (optional) | — |
 
-## Key Application Areas
+### Frontend (`frontend/.env`)
 
-### Authentication and user management
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | Backend API base URL | `http://localhost:5999/api/v1` |
+| `VITE_SOCKET_URL` | Socket.IO server URL | `http://localhost:5999` |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (when using Stripe) | — |
 
-- auth controllers, middleware, routes, JWT strategy
-- profile and account settings flows
+---
 
-### Jobs and hiring
+## Scripts & Testing
 
-- posting jobs
-- receiving proposals
-- selecting freelancers
-- managing job lifecycle states
+### Backend (`cd backend`)
+```bash
+npm run dev         # Start API server with file watching
+npm start           # Start API server in production mode
+npm test            # Run backend unit tests (node --test)
+npm run lint        # Run ESLint across src/**/*.js
+npm run seed        # Seed default categories
+npm run seed:admin  # Seed initial admin user
+```
 
-### Contracts and payments
-
-- escrow logic
-- contract build DTOs
-- project payment and milestone releases
-- completed vs pending status resolution
-
-### Messaging and collaboration
-
-- real-time chat
-- conversation management
-- recent message history for contracts and jobs
-
-### Admin and finance
-
-- analytics dashboards
-- finance reports
-- commission tracking
-- project and payment monitoring
-
-### AI features
-
-- AI provider initialization
-- support assistant flows
-- content generation or automation features
-
-## Notes for Development
-
-- The backend runs in demo payment mode by default for local development.
-- Stale listeners or old Node processes can sometimes keep the port occupied; if this happens, check for the running process and restart the backend cleanly.
-- Status logic should be derived from canonical project/payment data rather than raw field values alone when rendering completed states.
-
-## License
-
-This project is intended for internal use and product development within the current workspace. Licensing terms should be confirmed with the project owner before public release or distribution.
-
-## Project Goal
-
-SkillHub aims to provide a polished, reliable, and developer-friendly freelance platform that supports real-project workflows from discovery to payment completion.
+### Frontend (`cd frontend`)
+```bash
+npm run dev         # Start Vite development server
+npm run build       # Build production bundle into dist/
+npm run preview     # Preview production build locally
+npm test            # Run frontend utility unit tests (node --test)
+npm run lint        # Run ESLint across src/**/*.{js,jsx}
+```

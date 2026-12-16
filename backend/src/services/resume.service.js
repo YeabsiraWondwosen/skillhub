@@ -229,7 +229,7 @@ function drawHeader(doc, content, accentColor, sizes, pageWidth) {
   if (content.location) contactParts.push(content.location);
   if (content.website) contactParts.push(content.website);
   if (content.linkedin) contactParts.push(content.linkedin);
-  if (content.github) contactParts.push(`github.com/${content.github}`);
+  if (content.githubUrl) contactParts.push(`github.com/${content.githubUrl}`);
 
   if (contactParts.length > 0) {
     doc.fontSize(sizes.label).fillColor('#777777')
@@ -483,7 +483,7 @@ export const buildResumeContent = async (user, profile) => {
     summary: profile.bio || '',
     website: user.socialLinks?.website || '',
     linkedin: user.socialLinks?.linkedin || '',
-    github: user.socialLinks?.github || profile.githubData?.username || '',
+    githubUrl: user.socialLinks?.github || profile.githubData?.username || '',
     avatar: user.avatar?.url || '',
 
     skills: (profile.skills || []).map(s => ({
