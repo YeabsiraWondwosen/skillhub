@@ -1,5 +1,7 @@
 # SkillHub
 
+> **Live Application**: [https://skillhub-lyart-rho.vercel.app/](https://skillhub-lyart-rho.vercel.app/)
+
 A full-stack freelance marketplace built with **Node.js / Express / MongoDB** (`backend/`) and **React / Vite / Tailwind CSS** (`frontend/`), featuring job posting, talent discovery, service catalogs, contracts & milestones, escrow & multi-gateway payments, real-time messaging, AI-assisted tools, and role-based dashboards for **Freelancers**, **Clients**, and **Admins**.
 
 ---
