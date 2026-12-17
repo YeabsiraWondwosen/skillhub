@@ -15,6 +15,7 @@ A full-stack freelance marketplace built with **Node.js / Express / MongoDB** (`
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Scripts & Testing](#scripts--testing)
+- [Project Team](#project-team)
 
 ---
 
@@ -223,3 +224,20 @@ npm run preview     # Preview production build locally
 npm test            # Run frontend utility unit tests (node --test)
 npm run lint        # Run ESLint across src/**/*.{js,jsx}
 ```
+
+---
+
+## Project Team
+
+Developed during the internship program at **Ashewa Technology** (Addis Ababa, Ethiopia) for **Debre Berhan University — College of Computing** (Departments of Information Technology & Information Systems).
+
+| No. | Name | Student ID | Role |
+| :---: | :--- | :--- | :--- |
+| 1 | **Yeabsira Wondwosen** | `DBU1601732` | Backend Developer |
+| 2 | **Fozia Yimer** | `DBU 1601187` | Frontend Developer |
+| 3 | **Abebech Nega** | `DBU 1601466` | Backend Developer |
+| 4 | **Fantayenesh Worku** | `DBU1601171` | Frontend Developer & PPT |
+| 5 | **Bereket Ashenafi** | `DBU 1601438` | Documentation |
+
+- **Academic Mentors**: Amdework A., Emaway D., and Yordanos F.
+- **Company Supervisor**: Kidus Abrham
